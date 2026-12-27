@@ -22,8 +22,8 @@ android {
         applicationId 'com.moinul.typestalgic.keyboard'
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '2.0'
     }
 
     signingConfigs {
@@ -70,7 +70,8 @@ android {
 }
 
 // No third-party dependencies: framework InputMethodService only.
-// In particular there is NO internet permission anywhere in this app.
+// INTERNET is used only by the Translate panel (explicit user action);
+// typing itself never leaves the phone.
 
 tasks.withType(JavaCompile).configureEach {
     options.fork = true

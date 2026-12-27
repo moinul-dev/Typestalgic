@@ -1,7 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Typestalgic Keyboard</string>
     <string name="keyboard_name">Typestalgic Keyboard</string>
     <string name="subtype_en">English (typewriter)</string>
     <string name="subtype_bn">বাংলা (Banglish phonetic)</string>
+    <string name="subtype_hi">हिन्दी (Hinglish phonetic)</string>
+    <string name="subtype_ar">العربية (Arabic)</string>
+    <string name="subtype_es">Español</string>
+    <string name="subtype_fr">Français (AZERTY)</string>
+    <string name="subtype_de">Deutsch (QWERTZ)</string>
 </resources>

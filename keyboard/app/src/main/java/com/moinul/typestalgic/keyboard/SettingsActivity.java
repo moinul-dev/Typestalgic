@@ -51,9 +51,11 @@ public class SettingsActivity extends Activity {
 
         root.addView(title("Typestalgic Keyboard"));
         root.addView(body("Round typewriter keys and clack sounds in WhatsApp, "
-                + "Facebook — everywhere. Type Banglish (ami valo achi) and it "
-                + "becomes Bangla (আমি ভালো আছি). Backspace works normally, "
-                + "like every keyboard.", CREAM));
+                + "Facebook — everywhere, for the whole world. English, "
+                + "Bangla (ami valo achi → আমি ভালো আছি), Hindi, Arabic, "
+                + "Spanish, French and German. Toolbar with clipboard, "
+                + "emoji, stickers, GIFs, translate and voice typing. "
+                + "Backspace works normally, like every keyboard.", CREAM));
         root.addView(spacer(10));
 
         statusText = body("", MUTED);
@@ -75,8 +77,9 @@ public class SettingsActivity extends Activity {
         root.addView(choose);
         root.addView(spacer(8));
         root.addView(body("Android shows a scary warning for every keyboard app — "
-                + "that is normal. This keyboard has NO internet permission, so "
-                + "nothing you type can ever leave your phone.", MUTED));
+                + "that is normal. Your typing never leaves your phone. "
+                + "Internet is used only when you tap Translate, and the "
+                + "microphone only when you tap voice typing.", MUTED));
         root.addView(spacer(18));
 
         root.addView(sectionTitle("Test it here"));
@@ -132,7 +135,63 @@ public class SettingsActivity extends Activity {
             sizeButton.setText("Key size: " + Prefs.SIZE_NAMES[next] + "  (tap to change)");
         });
         root.addView(sizeButton);
+        root.addView(spacer(8));
+        final Button accentButton = cycleButton("Accent colour",
+                Prefs.ACCENT_NAMES[Prefs.accent(this)]);
+        accentButton.setOnClickListener(v -> {
+            int next = (Prefs.accent(this) + 1) % Prefs.ACCENT_NAMES.length;
+            Prefs.setAccent(this, next);
+            accentButton.setText("Accent colour: " + Prefs.ACCENT_NAMES[next]
+                    + "  (tap to change)");
+        });
+        root.addView(accentButton);
         root.addView(spacer(18));
+
+        root.addView(sectionTitle("Typing help"));
+        root.addView(switchRow("Word suggestions (English)", Prefs.suggestionsOn(this),
+                (button, checked) -> Prefs.setSuggestionsOn(this, checked)));
+        root.addView(switchRow("Autocorrect on space (English)", Prefs.autocorrectOn(this),
+                (button, checked) -> Prefs.setAutocorrectOn(this, checked)));
+        root.addView(switchRow("Number hints on top row", Prefs.numberHints(this),
+                (button, checked) -> Prefs.setNumberHints(this, checked)));
+        root.addView(switchRow("Clipboard history (this phone only)",
+                Prefs.clipboardHistoryOn(this),
+                (button, checked) -> Prefs.setClipboardHistoryOn(this, checked)));
+        root.addView(spacer(14));
+
+        root.addView(sectionTitle("Languages (tap language key to cycle)"));
+        final java.util.List<String> enabled =
+                Languages.enabledList(Prefs.enabledLanguages(this));
+        for (final String code : Languages.CODES) {
+            root.addView(switchRow(Languages.name(code), enabled.contains(code),
+                    (button, checked) -> {
+                        java.util.List<String> list = Languages.enabledList(
+                                Prefs.enabledLanguages(SettingsActivity.this));
+                        if (checked) {
+                            if (!list.contains(code)) list.add(code);
+                        } else if (!Languages.EN.equals(code) && list.size() > 1) {
+                            list.remove(code);
+                        }
+                        StringBuilder sb = new StringBuilder();
+                        for (String x : list) {
+                            if (sb.length() > 0) sb.append(",");
+                            sb.append(x);
+                        }
+                        Prefs.setEnabledLanguages(SettingsActivity.this, sb.toString());
+                    }));
+        }
+        root.addView(spacer(14));
+
+        root.addView(sectionTitle("Feature tour"));
+        root.addView(body("⊞ Features drawer — next language, autofill, "
+                + "stickers, GIFs, one-handed, text editing, resize, "
+                + "floating keyboard, undo, share.\n"
+                + "📋 Clipboard history with pin. 🙂 Emoji. "
+                + "文A Translate (free, daily limit). 🎤 Voice typing.\n"
+                + "Long-press a letter for accents (à á ä) or numbers "
+                + "on the top row. Hold backspace to delete words. "
+                + "Undo brings back deleted text.", CREAM));
+        root.addView(spacer(14));
 
         root.addView(sectionTitle("How Bangla typing works"));
         root.addView(body("Tap the বাং key on the keyboard, then type Banglish:\n"
@@ -142,8 +201,11 @@ public class SettingsActivity extends Activity {
                 + "Space finishes the word. Capital letters give ট ড ণ ড় ঈ ঊ "
                 + "(Ta = টা, Da = ডা). Tap EN to go back to English.", CREAM));
         root.addView(spacer(14));
-        root.addView(body("Privacy: no internet permission, no account, no ads, "
-                + "no analytics. Your typing stays on your phone. "
+        root.addView(body("Privacy: no account, no ads, no analytics. "
+                + "Typing, clipboard history and settings stay on your "
+                + "phone. Internet is used only for the Translate panel "
+                + "(only the text you translate, sent to the free MyMemory "
+                + "service) and the microphone only for voice typing. "
                 + "Made by Moinul Islam · Moinul Studio.", MUTED));
 
         setContentView(scroll);

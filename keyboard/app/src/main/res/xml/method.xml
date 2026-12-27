@@ -2,12 +2,11 @@
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="com.moinul.typestalgic.keyboard.SettingsActivity"
     android:supportsSwitchingToNextInputMethod="true">
-    <subtype
-        android:imeSubtypeLocale="en_US"
-        android:imeSubtypeMode="keyboard"
-        android:label="@string/subtype_en" />
-    <subtype
-        android:imeSubtypeLocale="bn_BD"
-        android:imeSubtypeMode="keyboard"
-        android:label="@string/subtype_bn" />
+    <subtype android:imeSubtypeLocale="en_US" android:imeSubtypeMode="keyboard" android:label="@string/subtype_en" />
+    <subtype android:imeSubtypeLocale="bn_BD" android:imeSubtypeMode="keyboard" android:label="@string/subtype_bn" />
+    <subtype android:imeSubtypeLocale="hi_IN" android:imeSubtypeMode="keyboard" android:label="@string/subtype_hi" />
+    <subtype android:imeSubtypeLocale="ar_SA" android:imeSubtypeMode="keyboard" android:label="@string/subtype_ar" />
+    <subtype android:imeSubtypeLocale="es_ES" android:imeSubtypeMode="keyboard" android:label="@string/subtype_es" />
+    <subtype android:imeSubtypeLocale="fr_FR" android:imeSubtypeMode="keyboard" android:label="@string/subtype_fr" />
+    <subtype android:imeSubtypeLocale="de_DE" android:imeSubtypeMode="keyboard" android:label="@string/subtype_de" />
 </input-method>

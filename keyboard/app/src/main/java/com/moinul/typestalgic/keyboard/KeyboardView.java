@@ -2,7 +2,6 @@ package com.moinul.typestalgic.keyboard;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -16,12 +15,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The typewriter keyboard surface: round cream keys on a dark metal body,
- * drawn entirely in code (no layout XML, no images).
+ * The typewriter keyboard surface: round cream keys on a metal body,
+ * drawn entirely in code. v2 adds worldwide layouts (English, Bangla
+ * phonetic, Hindi phonetic, Arabic, Spanish, French AZERTY, German
+ * QWERTZ), long-press accent popups, number hints on the top row,
+ * seven themes and an extra-large size. The toolbar/panels above the
+ * keys are real Android views built by the service.
  *
- * Backspace works normally — tap deletes one character, holding it repeats,
- * holding longer deletes word by word. (The no-delete rule belongs to the
- * Typestalgic writing app, never to this keyboard.)
+ * Backspace works normally — tap deletes one character, holding it
+ * repeats, holding longer deletes word by word. (The no-delete rule
+ * belongs to the Typestalgic writing app, never to this keyboard.)
  */
 public class KeyboardView extends View {
 
@@ -31,20 +34,20 @@ public class KeyboardView extends View {
         void onEnter();
         void onBackspace();
         void onBackspaceWord();
-        void onLangToggle();
-        void onSuggestionTap(boolean alternate);
-        void onPasteTap();
+        void onLangCycle();
         /** kind: 0 clack, 1 thock (space), 2 clunk (backspace/enter), 3 bell */
         void onFeedback(int kind);
     }
 
-    private enum Layer { LETTERS, SYMBOLS, EMOJI }
+    private enum Layer { LETTERS, SYMBOLS, SYMBOLS2, EMOJI }
     private enum Shift { OFF, ON, CAPS }
 
     private static final class Key {
-        String label;      // drawn label
-        String output;     // committed text for char keys (null = special)
-        String code;       // special code
+        String label;
+        String output;
+        String code;
+        String hint;        // small number hint, top row
+        String alternates;  // long-press popup characters
         float weight;
         final RectF rect = new RectF();
         boolean round = true;
@@ -62,24 +65,31 @@ public class KeyboardView extends View {
     private static final String[] EMOJIS = {
         "😀","😂","😍","❤️","👍","🙏","😢","😅",
         "🔥","👏","🥺","🤍","🎂","🎉","😎","🤔",
-        "😴","🤣","😘","🥰","😡","👌","✌️","💯"
+        "😴","🤣","😘","🥰","😡","👌","✌️","💯",
+        "🌙","⭐","🌸","🍵","⚽","🎵","📚","✈️"
     };
 
     private Listener listener;
     private Layer layer = Layer.LETTERS;
     private Shift shift = Shift.OFF;
-    private boolean bangla = false;
+    private String language = Languages.EN;
     private boolean compact = false;
     private int theme = Prefs.THEME_DARK_METAL;
+    private int accentIndex = 0;
     private int keySize = Prefs.SIZE_MEDIUM;
-
-    private String suggestionMain = null;
-    private String suggestionAlt = null;
-    private boolean clipboardAvailable = false;
+    private float heightScale = 1f;
+    private boolean numberHints = true;
 
     private final List<List<Key>> rows = new ArrayList<>();
     private Key pressedKey = null;
     private long lastShiftTap = 0;
+
+    // Long-press alternates popup state
+    private Key pendingKey = null;      // char key waiting for up/long-press
+    private boolean popupShown = false;
+    private int popupIndex = 0;
+    private final List<RectF> popupRects = new ArrayList<>();
+    private List<String> popupChars = new ArrayList<>();
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -97,6 +107,19 @@ public class KeyboardView extends View {
             }
         }
     };
+    private final Runnable longPress = () -> {
+        if (pendingKey != null && pendingKey.alternates != null
+                && !pendingKey.alternates.isEmpty()) {
+            popupShown = true;
+            popupChars = new ArrayList<>();
+            for (int i = 0; i < pendingKey.alternates.length(); i++) {
+                popupChars.add(String.valueOf(pendingKey.alternates.charAt(i)));
+            }
+            popupIndex = 0;
+            if (listener != null) listener.onFeedback(3);
+            invalidate();
+        }
+    };
 
     public KeyboardView(Context context) { super(context); init(); }
     public KeyboardView(Context context, AttributeSet attrs) { super(context, attrs); init(); }
@@ -108,20 +131,28 @@ public class KeyboardView extends View {
 
     public void setListener(Listener l) { listener = l; }
 
-    public void applySettings(int theme, int keySize, boolean banglaMode) {
+    public void applySettings(int theme, int accent, int keySize, float heightScale,
+                              boolean numberHints, String language) {
         this.theme = theme;
+        this.accentIndex = accent;
         this.keySize = keySize;
-        this.bangla = banglaMode;
+        this.heightScale = heightScale;
+        this.numberHints = numberHints;
+        this.language = language;
         rebuildRows();
         requestLayout();
         invalidate();
     }
 
-    public void setBangla(boolean b) {
-        bangla = b;
+    public void setLanguage(String lang) {
+        language = lang;
+        layer = Layer.LETTERS;
+        shift = Shift.OFF;
         rebuildRows();
         invalidate();
     }
+
+    public String language() { return language; }
 
     public void setCompact(boolean c) {
         compact = c;
@@ -129,20 +160,24 @@ public class KeyboardView extends View {
         invalidate();
     }
 
-    public void setSuggestions(String main, String alt) {
-        suggestionMain = main;
-        suggestionAlt = alt;
+    public void showEmojiLayer() {
+        layer = Layer.EMOJI;
+        rebuildRows();
+        requestLayout();
         invalidate();
     }
 
-    public void setClipboardAvailable(boolean available) {
-        if (clipboardAvailable != available) {
-            clipboardAvailable = available;
-            invalidate();
-        }
+    public void showLetters() {
+        layer = Layer.LETTERS;
+        rebuildRows();
+        requestLayout();
+        invalidate();
     }
 
     public boolean isEmojiLayer() { return layer == Layer.EMOJI; }
+
+    /** Theme colours shared with the service toolbar/panels. */
+    public int[] colors() { return themeColors(); }
 
     // ------------------------------------------------------------------
     // Layout
@@ -156,10 +191,18 @@ public class KeyboardView extends View {
                 List<Key> r3 = charRowList("!?।#%*+=");
                 r3.add(Key.special("⌫", "BACKSPACE", 1.5f));
                 rows.add(r3);
-                rows.add(bottomRow("ABC"));
+                rows.add(bottomRow("ABC", "=\\<"));
+                break;
+            case SYMBOLS2:
+                rows.add(charRow("~`|•√π÷×§∆"));
+                rows.add(charRow("€£¥¢^°={}"));
+                List<Key> s3 = charRowList("©®™✓[]<>");
+                s3.add(Key.special("⌫", "BACKSPACE", 1.5f));
+                rows.add(s3);
+                rows.add(bottomRow("ABC", "?123"));
                 break;
             case EMOJI:
-                for (int r = 0; r < 3; r++) {
+                for (int r = 0; r < 4; r++) {
                     List<Key> row = new ArrayList<>();
                     for (int c = 0; c < 8; c++) {
                         String e = EMOJIS[r * 8 + c];
@@ -169,24 +212,54 @@ public class KeyboardView extends View {
                     }
                     rows.add(row);
                 }
-                rows.add(bottomRow("ABC"));
+                rows.add(bottomRow("ABC", null));
                 break;
-            default:
-                rows.add(charRow("qwertyuiop"));
-                rows.add(charRow("asdfghjkl"));
-                List<Key> row3 = new ArrayList<>();
-                row3.add(Key.special(shift == Shift.CAPS ? "⇪" : "⇧", "SHIFT", 1.5f));
-                for (char ch : "zxcvbnm".toCharArray()) row3.add(letterKey(ch));
-                row3.add(Key.special("⌫", "BACKSPACE", 1.5f));
-                rows.add(row3);
-                rows.add(bottomRow("?123"));
+            default: {
+                String[] letterRows = Languages.letterRows(language);
+                boolean rtl = Languages.isRtl(language);
+                for (int r = 0; r < letterRows.length; r++) {
+                    String chars = letterRows[r];
+                    if (r < letterRows.length - 1) {
+                        List<Key> row = new ArrayList<>();
+                        for (int i = 0; i < chars.length(); i++) {
+                            row.add(letterKey(chars.charAt(i), r));
+                        }
+                        rows.add(row);
+                    } else {
+                        List<Key> row = new ArrayList<>();
+                        if (!rtl) row.add(Key.special(
+                                shift == Shift.CAPS ? "⇪" : "⇧", "SHIFT", 1.5f));
+                        for (int i = 0; i < chars.length(); i++) {
+                            row.add(letterKey(chars.charAt(i), r));
+                        }
+                        row.add(Key.special("⌫", "BACKSPACE", 1.5f));
+                        rows.add(row);
+                    }
+                }
+                rows.add(bottomRow("?123", null));
+            }
         }
     }
 
-    private Key letterKey(char ch) {
-        boolean upper = shift != Shift.OFF;
+    private Key letterKey(char ch, int rowIndex) {
+        boolean upper = shift != Shift.OFF && !Languages.isRtl(language);
         String s = String.valueOf(upper ? Character.toUpperCase(ch) : ch);
-        return new Key(s, s, 1f);
+        Key k = new Key(s, s, 1f);
+        String alt = Languages.alternates(language, ch);
+        if (alt != null) {
+            k.alternates = upper ? alt.toUpperCase() : alt;
+        }
+        // Number hints on the top letter row: q=1 ... p=0 (Latin layouts).
+        if (rowIndex == 0 && numberHints && !Languages.isRtl(language)) {
+            String top = Languages.letterRows(language)[0];
+            int idx = top.indexOf(ch);
+            if (idx >= 0 && idx < 10) {
+                String digit = String.valueOf((idx + 1) % 10);
+                k.hint = digit;
+                k.alternates = digit + (k.alternates != null ? k.alternates : "");
+            }
+        }
+        return k;
     }
 
     private List<Key> charRow(String chars) { return charRowList(chars); }
@@ -200,15 +273,19 @@ public class KeyboardView extends View {
         return row;
     }
 
-    private List<Key> bottomRow(String layerLabel) {
+    private List<Key> bottomRow(String layerLabel, String secondLabel) {
         List<Key> row = new ArrayList<>();
         row.add(Key.special(layerLabel, "LAYER", 1.4f));
-        row.add(Key.special(bangla ? "EN" : "বাং", "LANG", 1.3f));
-        Key space = Key.special(bangla ? "বাংলা" : "Typestalgic", "SPACE", 4.2f);
-        row.add(space);
-        row.add(new Key(",", ",", 1f));
-        row.add(new Key(".", ".", 1f));
-        row.add(Key.special("⏎", "ENTER", 1.6f));
+        if (secondLabel != null) {
+            row.add(Key.special(secondLabel, "LAYER2", 1.2f));
+        } else {
+            row.add(Key.special(Languages.keyLabel(
+                    Languages.next(language, Languages.DEFAULT_ENABLED)), "LANG", 1.2f));
+        }
+        row.add(Key.special(Languages.shortName(language), "SPACE", 4.0f));
+        row.add(new Key(",", ",", 0.9f));
+        row.add(new Key(".", ".", 0.9f));
+        row.add(Key.special("⏎", "ENTER", 1.5f));
         return row;
     }
 
@@ -217,33 +294,60 @@ public class KeyboardView extends View {
     // ------------------------------------------------------------------
     private float dp(float v) { return v * getResources().getDisplayMetrics().density; }
 
-    private float stripHeight() { return dp(46); }
-
     private float rowHeight() {
-        float base = keySize == Prefs.SIZE_SMALL ? 50 : keySize == Prefs.SIZE_LARGE ? 64 : 57;
-        return dp(compact ? base * 0.78f : base);
+        float base;
+        switch (keySize) {
+            case Prefs.SIZE_SMALL: base = 50; break;
+            case Prefs.SIZE_LARGE: base = 64; break;
+            case Prefs.SIZE_XLARGE: base = 72; break;
+            default: base = 57;
+        }
+        return dp((compact ? base * 0.78f : base) * heightScale);
     }
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec);
-        int height = (int) (stripHeight() + rowHeight() * rows.size() + dp(10));
+        int height = (int) (rowHeight() * rows.size() + dp(8));
         setMeasuredDimension(width, height);
     }
 
     // Theme colours: body, bodyEdge, keyFace, keyFacePressed, ring, text, accent, stripText
     private int[] themeColors() {
+        int[] c;
         switch (theme) {
             case Prefs.THEME_CREAM:
-                return new int[]{0xFFE8DCC4, 0xFFD8C8A4, 0xFFFFFBF0, 0xFFF0E2C4,
+                c = new int[]{0xFFE8DCC4, 0xFFD8C8A4, 0xFFFFFBF0, 0xFFF0E2C4,
                         0xFF9A8256, 0xFF3A2E1E, 0xFFB03A2E, 0xFF5A4A30};
+                break;
             case Prefs.THEME_RED_RIBBON:
-                return new int[]{0xFF2A1414, 0xFF1C0D0D, 0xFFF3EAD8, 0xFFE4CFC0,
+                c = new int[]{0xFF2A1414, 0xFF1C0D0D, 0xFFF3EAD8, 0xFFE4CFC0,
                         0xFFB03A2E, 0xFF33231C, 0xFFD64541, 0xFFF3EAD8};
+                break;
+            case Prefs.THEME_MIDNIGHT:
+                c = new int[]{0xFF10182B, 0xFF0A0F1E, 0xFFE8ECF5, 0xFFC9D4EC,
+                        0xFF3D5A99, 0xFF16213C, 0xFF4D7CFE, 0xFFE8ECF5};
+                break;
+            case Prefs.THEME_FOREST:
+                c = new int[]{0xFF16241B, 0xFF0E1A12, 0xFFF0EBD8, 0xFFD9E4C5,
+                        0xFF4E7A57, 0xFF22301F, 0xFF7FB069, 0xFFF0EBD8};
+                break;
+            case Prefs.THEME_SUNSET:
+                c = new int[]{0xFF2B1A24, 0xFF1E1119, 0xFFFFEFE0, 0xFFF5D5B8,
+                        0xFFC96F4A, 0xFF3A2118, 0xFFFF8C42, 0xFFFFEFE0};
+                break;
+            case Prefs.THEME_MONO:
+                c = new int[]{0xFF1A1A1A, 0xFF0D0D0D, 0xFFF5F5F5, 0xFFD9D9D9,
+                        0xFF666666, 0xFF1A1A1A, 0xFFFFFFFF, 0xFFF5F5F5};
+                break;
             default: // dark metal
-                return new int[]{0xFF23201D, 0xFF171412, 0xFFF3EAD8, 0xFFE2D3B4,
+                c = new int[]{0xFF23201D, 0xFF171412, 0xFFF3EAD8, 0xFFE2D3B4,
                         0xFF8A7A5C, 0xFF33291D, 0xFFC0392B, 0xFFF3EAD8};
         }
+        if (accentIndex > 0 && accentIndex < Prefs.ACCENTS.length) {
+            c[6] = Prefs.ACCENTS[accentIndex];
+        }
+        return c;
     }
 
     @Override
@@ -253,93 +357,26 @@ public class KeyboardView extends View {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(c[0]);
         canvas.drawRect(0, 0, w, h, paint);
-        // red ribbon line under the strip
         paint.setColor(c[6]);
-        canvas.drawRect(0, stripHeight(), w, stripHeight() + dp(2), paint);
+        canvas.drawRect(0, 0, w, dp(2), paint);
 
-        drawStrip(canvas, c);
         layoutKeys();
         for (List<Key> row : rows) for (Key k : row) drawKey(canvas, k, c);
         drawPopup(canvas, c);
-    }
-
-    private final RectF pasteRect = new RectF();
-    private final RectF mainSugRect = new RectF();
-    private final RectF altSugRect = new RectF();
-    private final RectF emojiRect = new RectF();
-
-    private void drawStrip(Canvas canvas, int[] c) {
-        float w = getWidth();
-        float midY = stripHeight() / 2f;
-        paint.setTextAlign(Paint.Align.CENTER);
-
-        // Emoji toggle, right
-        emojiRect.set(w - dp(56), dp(4), w - dp(6), stripHeight() - dp(4));
-        paint.setTypeface(Typeface.DEFAULT);
-        paint.setTextSize(dp(20));
-        paint.setColor(c[7]);
-        canvas.drawText(layer == Layer.EMOJI ? "ABC" : "🙂",
-                emojiRect.centerX(), midY + dp(7), paint);
-
-        float leftEdge = dp(6);
-        if (clipboardAvailable) {
-            pasteRect.set(dp(6), dp(6), dp(92), stripHeight() - dp(6));
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(c[2]);
-            canvas.drawRoundRect(pasteRect, dp(16), dp(16), paint);
-            paint.setColor(c[5]);
-            paint.setTextSize(dp(14));
-            paint.setTypeface(Typeface.DEFAULT_BOLD);
-            canvas.drawText("📋 Paste", pasteRect.centerX(), midY + dp(5), paint);
-            leftEdge = dp(100);
-        } else {
-            pasteRect.setEmpty();
-        }
-
-        float centerSpace = emojiRect.left - leftEdge;
-        if (suggestionMain != null && !suggestionMain.isEmpty()) {
-            paint.setTypeface(Typeface.DEFAULT_BOLD);
-            paint.setTextSize(dp(20));
-            paint.setColor(c[7]);
-            float mainW = paint.measureText(suggestionMain) + dp(28);
-            float altW = suggestionAlt != null ? paint.measureText(suggestionAlt) + dp(28) : 0;
-            float total = mainW + altW;
-            float startX = leftEdge + Math.max(0, (centerSpace - total) / 2f);
-            mainSugRect.set(startX, dp(4), startX + mainW, stripHeight() - dp(4));
-            canvas.drawText(suggestionMain, mainSugRect.centerX(), midY + dp(7), paint);
-            if (suggestionAlt != null) {
-                altSugRect.set(mainSugRect.right, dp(4), mainSugRect.right + altW, stripHeight() - dp(4));
-                paint.setTypeface(Typeface.DEFAULT);
-                paint.setAlpha(170);
-                canvas.drawText(suggestionAlt, altSugRect.centerX(), midY + dp(7), paint);
-                paint.setAlpha(255);
-            } else {
-                altSugRect.setEmpty();
-            }
-        } else {
-            mainSugRect.setEmpty();
-            altSugRect.setEmpty();
-            paint.setTypeface(Typeface.MONOSPACE);
-            paint.setTextSize(dp(13));
-            paint.setColor(c[7]);
-            paint.setAlpha(140);
-            String hint = bangla ? "Banglish লিখো → বাংলা হবে" : "T Y P E S T A L G I C";
-            canvas.drawText(hint, leftEdge + centerSpace / 2f, midY + dp(5), paint);
-            paint.setAlpha(255);
-        }
+        drawAlternates(canvas, c);
     }
 
     private void layoutKeys() {
         float w = getWidth();
         float rowH = rowHeight();
-        float top = stripHeight() + dp(6);
+        float top = dp(4);
         float pad = dp(3);
         for (int r = 0; r < rows.size(); r++) {
             List<Key> row = rows.get(r);
             float totalWeight = 0;
             for (Key k : row) totalWeight += k.weight;
-            // second letter row is inset like a real typewriter
-            float inset = (layer == Layer.LETTERS && r == 1) ? w * 0.045f : 0;
+            float inset = (layer == Layer.LETTERS && r == 1
+                    && row.size() == 9) ? w * 0.045f : 0;
             float x = inset;
             float usable = w - inset * 2;
             for (Key k : row) {
@@ -359,10 +396,8 @@ public class KeyboardView extends View {
         paint.setStyle(Paint.Style.FILL);
         if (k.round) {
             float radius = Math.min(r.width(), r.height()) * 0.46f;
-            // metal ring
             paint.setColor(pressed ? c[6] : c[4]);
             canvas.drawCircle(r.centerX(), r.centerY(), radius, paint);
-            // cream face
             paint.setColor(pressed ? c[3] : c[2]);
             canvas.drawCircle(r.centerX(), r.centerY(), radius - dp(3), paint);
         } else {
@@ -375,7 +410,6 @@ public class KeyboardView extends View {
             canvas.drawRoundRect(face, radius - dp(2), radius - dp(2), paint);
         }
 
-        // label
         boolean isEmoji = layer == Layer.EMOJI && k.output != null;
         paint.setColor(c[5]);
         paint.setTextAlign(Paint.Align.CENTER);
@@ -398,15 +432,24 @@ public class KeyboardView extends View {
         float baseline = r.centerY() - (fm.ascent + fm.descent) / 2f;
         canvas.drawText(k.label, r.centerX(), baseline, paint);
         paint.setAlpha(255);
+
+        if (k.hint != null) {
+            paint.setTypeface(Typeface.DEFAULT);
+            paint.setTextSize(dp(10));
+            paint.setColor(c[5]);
+            paint.setAlpha(150);
+            canvas.drawText(k.hint, r.right - dp(8), r.top + dp(12), paint);
+            paint.setAlpha(255);
+        }
     }
 
     private void drawPopup(Canvas canvas, int[] c) {
         Key k = pressedKey;
-        if (k == null || k.output == null || layer == Layer.EMOJI) return;
+        if (k == null || k.output == null || layer == Layer.EMOJI || popupShown) return;
         float size = dp(54);
         float cx = Math.max(size / 2, Math.min(getWidth() - size / 2, k.rect.centerX()));
         float bottom = k.rect.top - dp(6);
-        if (bottom - size < stripHeight()) return; // top row: no room, skip
+        if (bottom - size < 0) return; // top row: no room, skip
         RectF bubble = new RectF(cx - size / 2, bottom - size, cx + size / 2, bottom);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(c[6]);
@@ -424,6 +467,38 @@ public class KeyboardView extends View {
                 bubble.centerY() - (fm.ascent + fm.descent) / 2f, paint);
     }
 
+    private void drawAlternates(Canvas canvas, int[] c) {
+        popupRects.clear();
+        if (!popupShown || pendingKey == null || popupChars.isEmpty()) return;
+        float cell = dp(46);
+        float totalW = cell * popupChars.size();
+        float startX = pendingKey.rect.centerX() - totalW / 2f;
+        startX = Math.max(dp(4), Math.min(getWidth() - totalW - dp(4), startX));
+        float bottom = pendingKey.rect.top - dp(8);
+        float top = Math.max(dp(2), bottom - cell);
+        RectF bg = new RectF(startX - dp(4), top - dp(4),
+                startX + totalW + dp(4), top + cell + dp(4));
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(c[1]);
+        canvas.drawRoundRect(bg, dp(14), dp(14), paint);
+        paint.setTextAlign(Paint.Align.CENTER);
+        for (int i = 0; i < popupChars.size(); i++) {
+            RectF cellRect = new RectF(startX + i * cell, top,
+                    startX + (i + 1) * cell, top + cell);
+            popupRects.add(cellRect);
+            if (i == popupIndex) {
+                paint.setColor(c[6]);
+                canvas.drawRoundRect(cellRect, dp(12), dp(12), paint);
+            }
+            paint.setColor(i == popupIndex ? 0xFFFFFFFF : c[7]);
+            paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+            paint.setTextSize(dp(22));
+            Paint.FontMetrics fm = paint.getFontMetrics();
+            canvas.drawText(popupChars.get(i), cellRect.centerX(),
+                    cellRect.centerY() - (fm.ascent + fm.descent) / 2f, paint);
+        }
+    }
+
     // ------------------------------------------------------------------
     // Touch
     // ------------------------------------------------------------------
@@ -431,45 +506,68 @@ public class KeyboardView extends View {
     public boolean onTouchEvent(MotionEvent event) {
         float x = event.getX(), y = event.getY();
         switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN:
-                if (y < stripHeight()) {
-                    handleStripTap(x, y);
-                    return true;
-                }
+            case MotionEvent.ACTION_DOWN: {
                 Key k = keyAt(x, y);
                 if (k != null) {
                     pressedKey = k;
-                    pressKey(k);
+                    if (k.code == null && k.alternates != null
+                            && !k.alternates.isEmpty() && layer == Layer.LETTERS) {
+                        // Wait: tap commits on release, hold opens alternates.
+                        pendingKey = k;
+                        popupShown = false;
+                        handler.removeCallbacks(longPress);
+                        handler.postDelayed(longPress, 340);
+                    } else {
+                        pressKey(k);
+                    }
                     invalidate();
                 }
                 return true;
+            }
+            case MotionEvent.ACTION_MOVE:
+                if (popupShown && !popupRects.isEmpty()) {
+                    for (int i = 0; i < popupRects.size(); i++) {
+                        RectF r = popupRects.get(i);
+                        if (x >= r.left && x < r.right) {
+                            if (popupIndex != i) {
+                                popupIndex = i;
+                                invalidate();
+                            }
+                            break;
+                        }
+                    }
+                }
+                return true;
             case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
+            case MotionEvent.ACTION_CANCEL: {
+                handler.removeCallbacks(longPress);
+                if (pendingKey != null && listener != null) {
+                    if (popupShown && popupIndex < popupChars.size()) {
+                        listener.onChar(popupChars.get(popupIndex));
+                        listener.onFeedback(0);
+                        afterLetter();
+                    } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                        listener.onChar(pendingKey.output);
+                        listener.onFeedback(0);
+                        afterLetter();
+                    }
+                }
+                pendingKey = null;
+                popupShown = false;
                 pressedKey = null;
                 handler.removeCallbacks(backspaceRepeat);
                 invalidate();
                 return true;
+            }
             default:
                 return true;
         }
     }
 
-    private void handleStripTap(float x, float y) {
-        if (listener == null) return;
-        if (emojiRect.contains(x, y)) {
-            layer = layer == Layer.EMOJI ? Layer.LETTERS : Layer.EMOJI;
-            listener.onFeedback(0);
+    private void afterLetter() {
+        if (layer == Layer.LETTERS && shift == Shift.ON) {
+            shift = Shift.OFF;
             rebuildRows();
-            invalidate();
-        } else if (!pasteRect.isEmpty() && pasteRect.contains(x, y)) {
-            listener.onPasteTap();
-            listener.onFeedback(0);
-        } else if (!mainSugRect.isEmpty() && mainSugRect.contains(x, y)) {
-            listener.onSuggestionTap(false);
-            listener.onFeedback(0);
-        } else if (!altSugRect.isEmpty() && altSugRect.contains(x, y)) {
-            listener.onSuggestionTap(true);
-            listener.onFeedback(0);
         }
     }
 
@@ -485,10 +583,7 @@ public class KeyboardView extends View {
         if (k.code == null) {
             listener.onChar(k.output);
             listener.onFeedback(0);
-            if (layer == Layer.LETTERS && shift == Shift.ON) {
-                shift = Shift.OFF;
-                rebuildRows();
-            }
+            afterLetter();
             return;
         }
         switch (k.code) {
@@ -520,13 +615,20 @@ public class KeyboardView extends View {
                 listener.onFeedback(2);
                 break;
             case "LANG":
-                listener.onLangToggle();
+                listener.onLangCycle();
                 listener.onFeedback(3);
                 break;
             case "LAYER":
                 layer = layer == Layer.LETTERS ? Layer.SYMBOLS : Layer.LETTERS;
                 listener.onFeedback(0);
                 rebuildRows();
+                requestLayout();
+                break;
+            case "LAYER2":
+                layer = layer == Layer.SYMBOLS ? Layer.SYMBOLS2 : Layer.SYMBOLS;
+                listener.onFeedback(0);
+                rebuildRows();
+                requestLayout();
                 break;
         }
     }
@@ -534,6 +636,7 @@ public class KeyboardView extends View {
     @Override
     protected void onDetachedFromWindow() {
         handler.removeCallbacks(backspaceRepeat);
+        handler.removeCallbacks(longPress);
         super.onDetachedFromWindow();
     }
 }

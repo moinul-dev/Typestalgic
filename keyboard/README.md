@@ -1,22 +1,22 @@
 # Typestalgic Keyboard
 
-**⬇ [Download the Android keyboard APK](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-1.0.apk)**
+**⬇ [Download the Android keyboard APK](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.0.apk)**
 
 A real Android keyboard (IME) with round typewriter keys and synthesised
 clack sounds — usable in WhatsApp, Facebook, Messenger, everywhere.
-Type Banglish (`ami valo achi`) and it becomes Bangla (আমি ভালো আছি) live.
+Worldwide languages: English (word suggestions), Bangla phonetic (`ami valo achi` → আমি ভালো আছি), Hindi phonetic, Arabic, Spanish, French AZERTY, German QWERTZ. Toolbar + feature drawer: clipboard history, emoji, stickers, GIFs, text editing, one-handed, floating, resize, undo, voice typing, translate.
 Backspace works normally: tap deletes one character, hold repeats, hold
 longer deletes word by word.
 
 ## Install
 
-1. Download and install `Typestalgic-Keyboard-1.0.apk` (allow "Install from
+1. Download and install `Typestalgic-Keyboard-2.0.apk` (allow "Install from
    this source" if Android asks).
 2. Open the **Typestalgic Keyboard** app.
 3. Tap **1 · Keyboard chalu koro** → turn on Typestalgic Keyboard in system
    settings. (Android shows a warning for every keyboard app — normal.)
 4. Tap **2 · Keyboard bachai koro** → select Typestalgic Keyboard.
-5. Open WhatsApp and type. Tap **বাং** for Bangla, **EN** for English.
+5. Open WhatsApp and type. Tap the language key to cycle languages, ⊞ for all features.
 
 ## Features
 
