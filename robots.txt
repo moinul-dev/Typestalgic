@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://typestalgic.pages.dev/sitemap.xml
