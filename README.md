@@ -9,7 +9,7 @@ and clack sounds for WhatsApp, Facebook and every app — type Banglish
 (ami valo achi) and get Bangla (আমি ভালো আছি). Backspace works normally.
 No internet permission. Source in [`keyboard/`](keyboard/).
 
-**Live website:** https://typestalgic.pages.dev
+**Live website:** https://typestalgic.moinulstudio.xyz
 
 Write like it's 1962. A mechanical typewriter in your browser and on Android:
 
