@@ -2,7 +2,7 @@
 
 ## ⬇️ [Download Typestalgic-1.0.apk](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-1.0.apk)
 
-## ⌨️ [Download Typestalgic-Keyboard-2.0.apk](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.0.apk)
+## ⌨️ [Download Typestalgic-Keyboard-2.1.apk](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.1.apk)
 
 Typestalgic Keyboard is a real Android keyboard with round typewriter keys
 and clack sounds for WhatsApp, Facebook and every app — type Banglish
