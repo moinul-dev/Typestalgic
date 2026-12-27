@@ -1,0 +1,78 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signing: reuse the Typestalgic developer keystore (same identity as the
+// Typestalgic app) so there is only one keystore to back up. A local
+// signing/keystore.properties, if present, takes priority. Neither file is
+// ever committed (see .gitignore).
+def localPropsFile = rootProject.file('signing/keystore.properties')
+def sharedPropsFile = rootProject.file('../typestalgic-android/signing/keystore.properties')
+def keystorePropsFile = localPropsFile.exists() ? localPropsFile : sharedPropsFile
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+android {
+    namespace 'com.moinul.typestalgic.keyboard'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.moinul.typestalgic.keyboard'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                def sf = keystoreProps['storeFile']
+                def f = new File(sf)
+                if (!f.isAbsolute()) {
+                    // storeFile may be relative to the signing/ folder or to
+                    // the project root that owns it — try both.
+                    def a = new File(keystorePropsFile.parentFile, sf)
+                    def b = new File(keystorePropsFile.parentFile.parentFile, sf)
+                    f = a.exists() ? a : b
+                }
+                storeFile f
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}']
+        }
+    }
+}
+
+// No third-party dependencies: framework InputMethodService only.
+// In particular there is NO internet permission anywhere in this app.
+
+tasks.withType(JavaCompile).configureEach {
+    options.fork = true
+    options.forkOptions.jvmArgs += ['-Djava.net.preferIPv4Stack=true']
+}

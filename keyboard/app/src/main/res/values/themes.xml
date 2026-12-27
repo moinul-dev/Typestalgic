@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TypestalgicKeyboard" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#1d1a17</item>
+        <item name="android:statusBarColor">#1d1a17</item>
+        <item name="android:navigationBarColor">#1d1a17</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+</resources>

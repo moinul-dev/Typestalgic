@@ -1,0 +1,8 @@
+signing/
+local.properties
+.gradle/
+app/build/
+build/
+output/
+*.keystore
+keystore.properties

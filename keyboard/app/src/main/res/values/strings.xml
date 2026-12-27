@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Typestalgic Keyboard</string>
+    <string name="keyboard_name">Typestalgic Keyboard</string>
+    <string name="subtype_en">English (typewriter)</string>
+    <string name="subtype_bn">বাংলা (Banglish phonetic)</string>
+</resources>

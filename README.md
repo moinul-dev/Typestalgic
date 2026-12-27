@@ -2,6 +2,13 @@
 
 ## ⬇️ [Download Typestalgic-1.0.apk](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-1.0.apk)
 
+## ⌨️ [Download Typestalgic-Keyboard-1.0.apk](https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-1.0.apk)
+
+Typestalgic Keyboard is a real Android keyboard with round typewriter keys
+and clack sounds for WhatsApp, Facebook and every app — type Banglish
+(ami valo achi) and get Bangla (আমি ভালো আছি). Backspace works normally.
+No internet permission. Source in [`keyboard/`](keyboard/).
+
 **Live website:** https://typestalgic.pages.dev
 
 Write like it's 1962. A mechanical typewriter in your browser and on Android:
@@ -15,5 +22,3 @@ Write like it's 1962. A mechanical typewriter in your browser and on Android:
 - Free, offline, no account, no ads, no tracking
 
 Built by Moinul Studio. Fonts: Special Elite and Courier Prime (open licence).
-
-Note: binary assets (fonts, icons, og-image) and the Android APK are attached via GitHub Releases / web upload; the live site at typestalgic.pages.dev always has the complete build.
