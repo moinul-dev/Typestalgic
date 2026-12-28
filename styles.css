@@ -115,3 +115,55 @@ body.focus .desk{margin-top:14px}
  .top-actions{gap:6px}
  .chip{padding:7px 8px;font-size:11.5px;white-space:nowrap}
 }
+
+/* ==== Redesign 2026-12-28: paper & ribbon, daylight desk ==== */
+.topbar{background:#171009;border-bottom:3px double var(--brass);backdrop-filter:none}
+.hero{max-width:1060px;margin:0 auto;text-align:left;padding:56px 20px 10px;position:relative}
+.hero::after{content:"";display:block;height:10px;margin-top:34px;background:linear-gradient(180deg,#241b12 0 50%,var(--accent) 50% 100%);border-block:1px solid #00000066}
+.hero-kicker{border-left:3px solid var(--accent);padding-left:12px}
+.hero-sub{margin:0;max-width:600px}
+.hero-note{margin-top:14px}
+.toolbar{justify-content:flex-start}
+.tool-group{background:#00000055;border:1px solid #c9a45c44;border-radius:4px}
+.tbtn,select{border-radius:3px;background:#2b2013}
+.chip{border-radius:3px}
+.chip-theme{min-width:64px}
+.machine{border-radius:14px 14px 22px 22px}
+.features h2,.shortcuts h2{text-align:left;border-bottom:3px double var(--brass);padding-bottom:12px}
+.feature-grid{grid-template-columns:repeat(12,1fr);gap:18px}
+.feature-grid .slip{grid-column:span 4;background:var(--paper-cream,#f6ecd4);color:#2a2016;border:0;border-top:6px solid #241b12;border-radius:2px;padding:24px 22px 20px;box-shadow:0 10px 22px #00000055;transform:rotate(-.6deg)}
+.feature-grid .slip:nth-child(2){grid-column:span 5;transform:rotate(.5deg) translateY(10px);border-top-color:var(--accent)}
+.feature-grid .slip:nth-child(3){grid-column:span 3;transform:rotate(-.3deg)}
+.feature-grid .slip:nth-child(5){grid-column:span 5;border-top-color:var(--accent);transform:rotate(.4deg)}
+.feature-grid .slip:nth-child(6){grid-column:span 3}
+.feature-grid .slip h3{color:#7c241c}
+.feature-grid .slip p{color:#4c3d2a}
+#keyboard .slip{grid-column:span 6}
+#keyboard .slip:nth-child(2){grid-column:span 6}
+.dl-row{margin-top:30px}
+.dl-note{text-align:left;margin-left:0}
+.shortcuts ul{margin:0;max-width:720px;border-left:3px solid var(--accent);padding-left:22px}
+footer{text-align:left;max-width:1060px;margin:70px auto 0;padding-inline:20px}
+/* daylight desk (light mode) */
+html[data-theme="light"] body{--text:#2a2016;--muted:#5d4c36;--panel:#e9dcc0;--panel2:#f2e7cf;background:#f3e9d4;color:#2a2016}
+html[data-theme="light"] .topbar{background:#f8f1de}
+html[data-theme="light"] .brand{color:#2a2016}
+html[data-theme="light"] .topnav a{color:#5d4c36}
+html[data-theme="light"] .chip{background:#fffaf0;color:#2a2016;border-color:#b39b6d}
+html[data-theme="light"] .chip-accent{background:var(--accent);color:#fff}
+html[data-theme="light"] .hero-note{color:#6b5840}
+html[data-theme="light"] .tool-group{background:#fff8ea;border-color:#c9a45c88}
+html[data-theme="light"] .tbtn,html[data-theme="light"] select{background:#fffaf0;color:#2a2016;border-color:#b39b6d}
+html[data-theme="light"] .tbtn.toggle.on{background:var(--accent);color:#fff}
+html[data-theme="light"] .machine{background:#e9dcc0;border-color:#b39b6d;box-shadow:0 24px 44px #8a6d3b33}
+html[data-theme="light"] .key{background:#fff6e3;color:#2a2016;border-color:#8a6d3b;box-shadow:0 4px 0 #cbb98f}
+html[data-theme="light"] .key-space{background:#e5d5b2}
+html[data-theme="light"] .hint{color:#5d4c36}
+html[data-theme="light"] kbd{background:#fffaf0;color:#2a2016;border-color:#b39b6d}
+html[data-theme="light"] footer{border-top-color:#c9a45c66}
+html[data-theme="light"] #toast{background:#2a2016;color:#f6ecd4}
+@media(max-width:860px){.feature-grid .slip,#keyboard .slip{grid-column:span 12!important;transform:none}}
+@media(max-width:640px){.hero{padding-top:36px}.toolbar{justify-content:flex-start}}
+
+html[data-theme="light"] .hero-kicker{color:#7c5a1e}
+html[data-theme="light"] .machine-plate{color:#7c5a1e}

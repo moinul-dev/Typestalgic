@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy — Typestalgic</title><meta name="description" content="Typestalgic privacy: your writing stays on your device. No account, no tracking, no ads.">
-<link rel="canonical" href="https://typestalgic.pages.dev/privacy.html"><link rel="icon" href="icons/icon-192.png">
-<style>body{font-family:Georgia,serif;background:#1d150e;color:#f3e9d7;max-width:720px;margin:0 auto;padding:40px 20px;line-height:1.7}a{color:#c9a45c}h1{font-family:monospace}</style></head>
-<body><h1>Privacy</h1><p>Typestalgic is a typewriter, not a data collector.</p>
+<link rel="canonical" href="https://typestalgic.moinulstudio.xyz/privacy.html"><link rel="icon" href="icons/icon-192.png">
+<script>(function(){try{var t=localStorage.getItem('typestalgic-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script><style>body{font-family:Georgia,serif;background:#1d150e;color:#f3e9d7;max-width:720px;margin:0 auto;padding:40px 20px;line-height:1.7}a{color:#c9a45c}h1{font-family:monospace}html[data-theme="light"] body{background:#f3e9d4;color:#2a2016}html[data-theme="light"] a{color:#7c241c}.theme-btn{background:transparent;color:inherit;border:1.5px solid currentColor;border-radius:3px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;float:right}</style></head>
+<body><button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" title="Light / dark desk">Light</button><h1>Privacy</h1><p>Typestalgic is a typewriter, not a data collector.</p>
 <ul><li>Your documents are stored only in your browser or app storage on your own device.</li>
 <li>No account, no sign-in, no analytics, no advertising, no tracking cookies.</li>
 <li>Exports (PDF, DOCX, Markdown, TXT, PNG) are generated on your device.</li>
@@ -10,4 +10,4 @@
 <p>Clearing your browser site data deletes your documents, so export anything precious.</p>
 <p><a href="./">← Back to Typestalgic</a></p><h2>Typestalgic Keyboard (Android)</h2>
 <p>Your typing, clipboard history and settings stay on your phone. The keyboard uses the internet only when you tap Translate — only the text you choose to translate is sent to the free MyMemory translation service. The microphone is used only when you tap voice typing, through Android's speech service. No account, no ads, no analytics.</p>
-</body></html>
+<script>(function(){var b=document.getElementById('themeBtn');if(!b)return;function paint(){var d=document.documentElement.dataset.theme==='dark';b.textContent=d?'Light':'Dark';b.setAttribute('aria-pressed',d?'false':'true');}b.addEventListener('click',function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('typestalgic-theme',n);}catch(e){}paint();});paint();})();</script></body></html>

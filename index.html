@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typestalgic — Nostalgic Typewriter Writing App, Free Online</title>
 <meta name="description" content="Typestalgic is a free nostalgic typewriter writing app: real key clacks, carriage bell, irregular ink, no-delete authentic mode, overtype and cross-out, typing playback, and PDF, DOCX, Markdown and TXT export. Works offline, no account.">
-<link rel="canonical" href="https://typestalgic.pages.dev/">
+<link rel="canonical" href="https://typestalgic.moinulstudio.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Typestalgic — Nostalgic Typewriter Writing App">
 <meta property="og:description" content="Write like it's 1962. Clacking keys, a carriage bell, imperfect ink — and no delete key. Free, offline, no account.">
-<meta property="og:url" content="https://typestalgic.pages.dev/">
-<meta property="og:image" content="https://typestalgic.pages.dev/og-image.png">
+<meta property="og:url" content="https://typestalgic.moinulstudio.xyz/">
+<meta property="og:image" content="https://typestalgic.moinulstudio.xyz/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#171310">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<style>:root{--ink:#211a13;--ribbon-red:#b3392e;--brass:#c9a45c;--paper-cream:#f6ecd4}
+body{font-family:Georgia,'Times New Roman',serif}
+h1,h2,h3,.machine-plate{font-family:'Special Elite','Courier Prime',monospace}</style>
+<script>(function(){try{var t=localStorage.getItem('typestalgic-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();</script>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Typestalgic","url":"https://typestalgic.pages.dev/","applicationCategory":"WritingApplication","operatingSystem":"Web, Android","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Nostalgic mechanical typewriter writing app with authentic no-delete mode, irregular ink, typing playback and PDF/DOCX/Markdown/TXT export."}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Typestalgic","url":"https://typestalgic.moinulstudio.xyz/","applicationCategory":"WritingApplication","operatingSystem":"Web, Android","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Nostalgic mechanical typewriter writing app with authentic no-delete mode, irregular ink, typing playback and PDF/DOCX/Markdown/TXT export."}
 </script>
 </head>
 <body data-desk="walnut" data-paper="cream">
@@ -27,6 +31,7 @@
     <a href="#machine">Write</a><a href="#features">Features</a><a href="#shortcuts">Shortcuts</a><a href="privacy.html">Privacy</a>
   </nav>
   <div class="top-actions">
+    <button id="themeBtn" class="chip chip-theme" type="button" aria-pressed="false" title="Light / dark desk">Light</button>
     <button id="focusBtn" class="chip" type="button" title="Focus mode (F9)">Focus</button>
     <a class="chip chip-accent" href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-1.0.apk">⬇ Download APK</a>
   </div>
@@ -42,37 +47,37 @@
 
 <section id="machine" class="desk" aria-label="Typewriter">
   <div class="toolbar" role="toolbar" aria-label="Document and machine controls">
-    <div class="tool-group">
+    <div class="tool-group tg-sheet">
       <select id="docSelect" aria-label="Your documents"></select>
-      <button id="newDoc" class="tbtn" type="button" title="New sheet">＋ Sheet</button>
-      <button id="dupDoc" class="tbtn" type="button" title="Duplicate">Duplicate</button>
-      <button id="delDoc" class="tbtn" type="button" title="Delete document">Delete</button>
+      <button id="newDoc" class="tbtn tb-1" type="button" title="New sheet">＋ Sheet</button>
+      <button id="dupDoc" class="tbtn tb-2" type="button" title="Duplicate">Duplicate</button>
+      <button id="delDoc" class="tbtn tb-3" type="button" title="Delete document">Delete</button>
       <label class="tbtn file-btn" title="Import .txt or .md">Import<input id="importFile" type="file" accept=".txt,.md,text/plain" hidden></label>
     </div>
-    <div class="tool-group">
+    <div class="tool-group tg-ribbon">
       <button id="modeBtn" class="tbtn toggle on" type="button" title="Authentic: no delete. Modern: delete allowed.">Authentic</button>
-      <button id="ribbonBtn" class="tbtn" type="button" title="Ribbon colour">Ribbon: Black</button>
-      <button id="crossBtn" class="tbtn" type="button" title="Cross out previous character">Cross out</button>
-      <button id="fluidBtn" class="tbtn" type="button" title="Correction fluid dab">Fluid</button>
+      <button id="ribbonBtn" class="tbtn tb-4" type="button" title="Ribbon colour">Ribbon: Black</button>
+      <button id="crossBtn" class="tbtn tb-5" type="button" title="Cross out previous character">Cross out</button>
+      <button id="fluidBtn" class="tbtn tb-6" type="button" title="Correction fluid dab">Fluid</button>
     </div>
-    <div class="tool-group">
-      <button id="playBtn" class="tbtn" type="button" title="Replay your typing">▶ Replay</button>
+    <div class="tool-group tg-play">
+      <button id="playBtn" class="tbtn tb-7" type="button" title="Replay your typing">▶ Replay</button>
       <select id="playSpeed" aria-label="Replay speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
       <button id="soundBtn" class="tbtn toggle on" type="button" title="Sound on/off">Sound</button>
       <input id="volume" type="range" min="0" max="100" value="70" aria-label="Volume">
     </div>
-    <div class="tool-group">
+    <div class="tool-group tg-paper">
       <select id="paperSel" aria-label="Paper colour"><option value="cream">Cream paper</option><option value="white">White paper</option><option value="kraft">Kraft paper</option><option value="blue">Blue paper</option></select>
       <select id="deskSel" aria-label="Desk theme"><option value="walnut">Walnut desk</option><option value="green">Green machine</option><option value="burgundy">Burgundy</option><option value="midnight">Midnight</option></select>
       <select id="sizeSel" aria-label="Type size"><option value="17">Small type</option><option value="20" selected>Classic type</option><option value="24">Large type</option></select>
     </div>
-    <div class="tool-group export-group">
+    <div class="tool-group tg-export">
       <span class="tool-label">Export</span>
-      <button class="tbtn" data-export="pdf" type="button">PDF</button>
-      <button class="tbtn" data-export="docx" type="button">DOCX</button>
-      <button class="tbtn" data-export="md" type="button">Markdown</button>
-      <button class="tbtn" data-export="txt" type="button">TXT</button>
-      <button class="tbtn" data-export="png" type="button">PNG</button>
+      <button class="tbtn tb-8" data-export="pdf" type="button">PDF</button>
+      <button class="tbtn tb-9" data-export="docx" type="button">DOCX</button>
+      <button class="tbtn tb-10" data-export="md" type="button">Markdown</button>
+      <button class="tbtn tb-11" data-export="txt" type="button">TXT</button>
+      <button class="tbtn tb-12" data-export="png" type="button">PNG</button>
     </div>
   </div>
 
@@ -109,25 +114,25 @@
 <section id="features" class="features">
   <h2>Imperfect, on purpose.</h2>
   <div class="feature-grid">
-    <article><h3>No delete, really</h3><p>Authentic mode removes erasing. Strike over a mistake, cross it out, or dab correction fluid — the page remembers, so you keep moving forward.</p></article>
-    <article><h3>Living ink</h3><p>Every character lands with its own ink density, tilt and baseline, seeded so your page looks the same tomorrow. The ribbon slowly wears as you write.</p></article>
-    <article><h3>Sound of work</h3><p>Synthesised key strikes, space bar thock, carriage return sweep and the margin bell — no audio files, works offline, volume in your hands.</p></article>
-    <article><h3>Replay the writing</h3><p>Typestalgic records your keystroke sequence. Press Replay and watch the page type itself again, hesitations and all.</p></article>
-    <article><h3>Take it anywhere</h3><p>Export PDF, DOCX, Markdown, plain text or a PNG of the sheet. Documents autosave on your device — no account, no cloud, no tracking.</p></article>
-    <article><h3>Red ribbon, too</h3><p>Flip to the red half of the ribbon for headings and emphasis, swap paper and desk colours, and write in focus mode with nothing else on screen.</p></article>
+    <article class="slip slip-a"><h3>No delete, really</h3><p>Authentic mode removes erasing. Strike over a mistake, cross it out, or dab correction fluid — the page remembers, so you keep moving forward.</p></article>
+    <article class="slip slip-b"><h3>Living ink</h3><p>Every character lands with its own ink density, tilt and baseline, seeded so your page looks the same tomorrow. The ribbon slowly wears as you write.</p></article>
+    <article class="slip slip-c"><h3>Sound of work</h3><p>Synthesised key strikes, space bar thock, carriage return sweep and the margin bell — no audio files, works offline, volume in your hands.</p></article>
+    <article class="slip slip-d"><h3>Replay the writing</h3><p>Typestalgic records your keystroke sequence. Press Replay and watch the page type itself again, hesitations and all.</p></article>
+    <article class="slip slip-e"><h3>Take it anywhere</h3><p>Export PDF, DOCX, Markdown, plain text or a PNG of the sheet. Documents autosave on your device — no account, no cloud, no tracking.</p></article>
+    <article class="slip slip-f"><h3>Red ribbon, too</h3><p>Flip to the red half of the ribbon for headings and emphasis, swap paper and desk colours, and write in focus mode with nothing else on screen.</p></article>
   </div>
 </section>
 
 <section id="keyboard" class="features">
   <h2>Typestalgic Keyboard 2.1 for Android</h2>
   <div class="feature-grid">
-    <article><h3>Typewriter keys, everywhere</h3><p>A real Android keyboard with round cream keys and synthesised clack sounds — in WhatsApp, Facebook, Messenger, every app. Backspace works normally here: tap to delete, hold to repeat, hold longer to delete word by word. Undo brings deleted text back.</p></article>
-    <article><h3>Worldwide languages</h3><p>English with word suggestions, Bangla phonetic (<em>ami valo achi</em> → আমি ভালো আছি), Hindi phonetic, Arabic, Spanish, French AZERTY and German QWERTZ — with accent long-press popups and number hints on the top row.</p></article>
-    <article><h3>Full feature toolbar</h3><p>Clipboard history with pin, emoji, built-in stickers and animated GIFs, text editing, one-handed and floating modes, resize, seven themes with accent colours, voice typing and a translate panel.</p></article>
-    <article><h3>Private by design</h3><p>Your typing never leaves your phone. Internet is used only when you tap Translate (only that text), and the microphone only for voice typing. No account, no ads, no analytics.</p></article>
+    <article class="slip slip-g"><h3>Typewriter keys, everywhere</h3><p>A real Android keyboard with round cream keys and synthesised clack sounds — in WhatsApp, Facebook, Messenger, every app. Backspace works normally here: tap to delete, hold to repeat, hold longer to delete word by word. Undo brings deleted text back.</p></article>
+    <article class="slip slip-h"><h3>Worldwide languages</h3><p>English with word suggestions, Bangla phonetic (<em>ami valo achi</em> → আমি ভালো আছি), Hindi phonetic, Arabic, Spanish, French AZERTY and German QWERTZ — with accent long-press popups and number hints on the top row.</p></article>
+    <article class="slip slip-i"><h3>Full feature toolbar</h3><p>Clipboard history with pin, emoji, built-in stickers and animated GIFs, text editing, one-handed and floating modes, resize, seven themes with accent colours, voice typing and a translate panel.</p></article>
+    <article class="slip slip-j"><h3>Private by design</h3><p>Your typing never leaves your phone. Internet is used only when you tap Translate (only that text), and the microphone only for voice typing. No account, no ads, no analytics.</p></article>
   </div>
-  <p style="text-align:center;margin-top:26px"><a class="chip chip-accent" href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.1.apk">⬇ Download Keyboard 2.1 APK</a></p>
-  <p class="hint" style="text-align:center">Install, open the app, tap “Keyboard chalu koro”, then “Keyboard bachai koro” and choose Typestalgic Keyboard.</p>
+  <p class="dl-row"><a class="chip chip-accent" href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.1.apk">⬇ Download Keyboard 2.1 APK</a></p>
+  <p class="hint dl-note">Install, open the app, tap “Keyboard chalu koro”, then “Keyboard bachai koro” and choose Typestalgic Keyboard.</p>
 </section>
 
 <section id="shortcuts" class="shortcuts">
@@ -145,10 +150,11 @@
 
 <footer>
   <p><strong>Typestalgic</strong> — a nostalgic typewriter writing app by Moinul Studio. Free forever, works offline.</p>
-  <p><a href="privacy.html">Privacy</a> · <a href="https://github.com/moinul-dev/typestalgic">GitHub</a> · <a href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-1.0.apk">Android APK</a> · <a href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.1.apk">Keyboard APK</a> · <a href="https://moinul-studio.pages.dev">Moinul Studio</a></p>
+  <p><a href="privacy.html">Privacy</a> · <a href="https://github.com/moinul-dev/typestalgic">GitHub</a> · <a href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-1.0.apk">Android APK</a> · <a href="https://github.com/moinul-dev/typestalgic/releases/latest/download/Typestalgic-Keyboard-2.1.apk">Keyboard APK</a> · <a href="https://moinulstudio.xyz">Moinul Studio</a></p>
 </footer>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script>(function(){var b=document.getElementById('themeBtn');function paint(){var l=document.documentElement.dataset.theme==='light';b.textContent=l?'Dark':'Light';b.setAttribute('aria-pressed',l?'true':'false');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',l?'#f3e9d4':'#171310');}b.addEventListener('click',function(){var n=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=n;try{localStorage.setItem('typestalgic-theme',n);}catch(e){}paint();});paint();})();</script>
 </body>
 </html>
