@@ -17,13 +17,13 @@ function plainText(){return doc.lines.map(l=>l.map(c=>c.fluid?' ':c.ch).join('')
 function save(msg){doc.updated=Date.now();store.set('typestalgic.docs',docs);store.set('typestalgic.cur',doc.id);$('saveState').textContent=msg||('Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));refreshDocList();}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
 /* ---------- sound (synthesised, no files) ---------- */
-let AC=null;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
-function noiseBurst(dur,freq,gain,type){if(!soundOn)return;try{const c=ac(),t=c.currentTime,buf=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=buf.getChannelData(0);
+let AC=null,audioUnlocked=false;['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{audioUnlocked=true},{once:true,capture:true,passive:true}));function ac(){if(!audioUnlocked)return null;if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function noiseBurst(dur,freq,gain,type){if(!soundOn)return;try{const c=ac();if(!c)return;const t=c.currentTime,buf=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
  const src=c.createBufferSource();src.buffer=buf;const f=c.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=1.1;
  const g=c.createGain();g.gain.setValueAtTime(gain*volume,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
  src.connect(f).connect(g).connect(c.destination);src.start();}catch(e){}}
-function tone(freq,dur,gain){if(!soundOn)return;try{const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sine';
+function tone(freq,dur,gain){if(!soundOn)return;try{const c=ac();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.type='sine';
  g.gain.setValueAtTime(gain*volume,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start();o.stop(t+dur);}catch(e){}}
 const sndKey=()=>{noiseBurst(.07,1900+Math.random()*700,.5);tone(140+Math.random()*40,.05,.12)};
 const sndSpace=()=>noiseBurst(.09,700,.4,'lowpass');
